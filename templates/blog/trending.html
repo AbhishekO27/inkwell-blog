@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Trending Posts - Inkwell{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Trending Now</h1>
+            <p>The most popular articles from our community</p>
+        </div>
+    </div>
+</section>
+
+
+<section class="container">
+    {% if posts %}
+        <div class="blog-grid">
+            {% for post in posts %}
+                <div class="blog-card trending-card">
+                    <div class="trending-badge">{{ forloop.counter }}</div>
+                    {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="blog-image">
+                    {% endif %}
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            {% if post.category %}
+                                <span class="category-badge">{{ post.category.name }}</span>
+                            {% endif %}
+                            <span>{{ post.created_at|date:"F d, Y" }}</span>
+                        </div>
+                        <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                        <p class="blog-excerpt">{{ post.excerpt }}</p>
+                        <div class="blog-footer">
+                            <div class="author-info">
+                                <span>By {{ post.author.username }}</span>
+                            </div>
+                            <div class="stats">
+                                <span>❤️ {{ post.likes_count }}</span>
+                                <span>💬 {{ post.comments_count }}</span>
+                                <span>👁️ {{ post.views }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-posts">
+            <h2>No trending articles yet</h2>
+            <p><a href="{% url 'home' %}">Browse all articles</a></p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

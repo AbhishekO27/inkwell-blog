@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Inkwell Blog{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Stories Worth Reading</h1>
+            <p>Discover compelling narratives, insightful essays, and creative voices from our community of writers.</p>
+            
+            <!-- Search Form -->
+            <form method="GET" action="{% url 'home' %}" class="search-form">
+                <input type="text" name="search" placeholder="Search articles..." value="{{ search_query }}" class="search-input">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <!-- Category Filters -->
+            <div class="category-filters">
+                <a href="{% url 'home' %}" class="btn {% if not selected_category %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+                {% for category in categories %}
+                    <a href="?category={{ category.slug }}" class="btn {% if selected_category == category.slug %}btn-primary{% else %}btn-secondary{% endif %}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Posts Grid -->
+<section class="container">
+    {% if page_obj %}
+        <div class="blog-grid">
+            {% for post in page_obj %}
+                <div class="blog-card">
+                    {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="blog-image">
+                    {% endif %}
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            {% if post.category %}
+                                <span class="category-badge">{{ post.category.name }}</span>
+                            {% endif %}
+                            <span>{{ post.created_at|date:"F d, Y" }}</span>
+                        </div>
+                        <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                        <p class="blog-excerpt">{{ post.excerpt }}</p>
+                        <div class="blog-footer">
+                            <div class="author-info">
+                                <span>By {{ post.author.username }}</span>
+                            </div>
+                            <div class="stats">
+                                <span>❤️ {{ post.likes_count }}</span>
+                                <span>💬 {{ post.comments_count }}</span>
+                                <span>👁️ {{ post.views }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary">Previous</a>
+                {% endif %}
+                
+                <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-posts">
+            <h2>No articles found</h2>
+            <p>Try adjusting your search or filters</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

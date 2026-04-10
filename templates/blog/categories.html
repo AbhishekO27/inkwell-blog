@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Inkwell{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Explore by Category</h1>
+            <p>Find articles that match your interests</p>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Grid -->
+<section class="container" style="padding: 4rem 0;">
+    {% if categories %}
+        <div class="categories-grid">
+            {% for category in categories %}
+                <a href="{% url 'category_posts' category.slug %}" class="category-card">
+                    <h2>{{ category.name }}</h2>
+                    {% if category.description %}
+                        <p class="category-description">{{ category.description }}</p>
+                    {% endif %}
+                    <span class="category-badge">
+                        {{ category.post_count }} {% if category.post_count == 1 %}article{% else %}articles{% endif %}
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-posts">
+            <h2>No categories available</h2>
+            <p>Check back soon for new categories</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
